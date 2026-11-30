@@ -1,5 +1,7 @@
 # 🎙️ VoiceTask AI — AI Voice Memo & Action Item Extractor powered by Gemini Multimodal API
 
+**Language:** [English](README.md) | [日本語](README.ja.md)
+
 **VoiceTask AI** is a native Android app that records voice memos and, in a **single multimodal Gemini API call**, turns raw audio into a transcript, a concise summary, and a list of structured, prioritized action items — all persisted locally with Room.
 
 No separate speech-to-text service is involved: the recorded `.m4a` audio is sent directly to Gemini, and the response is constrained to a strict JSON schema via **Structured Outputs (`responseSchema`)**, so it can be deserialized type-safely with Kotlinx Serialization.
