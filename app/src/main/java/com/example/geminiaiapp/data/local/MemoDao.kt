@@ -29,10 +29,11 @@ interface MemoDao {
     suspend fun insertActionItems(items: List<ActionItemEntity>)
 
     @Transaction
-    suspend fun insertMemoWithActionItems(memo: VoiceMemoEntity, items: List<ActionItemEntity>) {
+    suspend fun insertMemoWithActionItems(memo: VoiceMemoEntity, items: List<ActionItemEntity>): Long {
         val memoId = insertMemo(memo)
         val itemsWithMemoId = items.map { it.copy(memoId = memoId) }
         insertActionItems(itemsWithMemoId)
+        return memoId
     }
 
     @Query("UPDATE action_items SET isCompleted = :isCompleted WHERE id = :itemId")
