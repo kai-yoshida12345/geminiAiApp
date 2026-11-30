@@ -145,7 +145,7 @@ class GeminiRepository(
             ?: Priority.MEDIUM.name
 
     private companion object {
-        const val MODEL_NAME = "gemini-2.5-flash"
+        const val MODEL_NAME = "gemini-3.5-flash-lite"
 
         val PROMPT = """
             この音声を正確に文字起こしし、タイトル・要約・実行可能なアクションアイテム（タスク・期限・優先度）を抽出してください。
