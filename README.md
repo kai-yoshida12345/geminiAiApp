@@ -1,86 +1,148 @@
-# 🎙️ VoiceTask AI — AI Voice Memo & Action-Item Extractor for Android
+# 🎙️ VoiceTask AI — AI Voice Memo & Action Item Extractor powered by Gemini Multimodal API
 
-> **Rapidly prototyped and built using an AI-accelerated engineering workflow (Kotlin, Jetpack Compose, Gemini CLI / Claude Code) to demonstrate production-ready native Android architecture and multimodal AI integration.**
+**VoiceTask AI** is a native Android app that records voice memos and, in a **single multimodal Gemini API call**, turns raw audio into a transcript, a concise summary, and a list of structured, prioritized action items — all persisted locally with Room.
 
-**VoiceTask AI** is a native Android application that records voice memos, transcribes speech, generates concise summaries, and automatically extracts structured, prioritized action items (to-do tasks) in a single multimodal API call powered by **Google Gemini API**.
+No separate speech-to-text service is involved: the recorded `.m4a` audio is sent directly to Gemini, and the response is constrained to a strict JSON schema via **Structured Outputs (`responseSchema`)**, so it can be deserialized type-safely with Kotlinx Serialization.
 
 ---
 
 ## 🎥 Demo
 
-*(※ここにAndroid Studioのエミュレータで録画した30秒のGIF動画やスクリーンショットを貼ります)*
+> Screenshots and a demo recording will be placed in the `docs/` directory.
 
-| Voice Recording & Waveform | AI Summary & Extracted Tasks | Dark Mode & Task Persistence |
+<p align="center">
+  <img src="docs/demo.gif" alt="Demo: record → analyze → review tasks" width="300" />
+</p>
+
+| Recording & Live Waveform | AI Summary & Extracted Tasks | Task Management (Dark Mode) |
 | :---: | :---: | :---: |
-| ![Recording Screen](docs/demo_recording.gif) | ![Task Extraction](docs/demo_tasks.png) | ![Dark Mode](docs/demo_dark.png) |
+| ![Recording](docs/screenshot_recording.png) | ![Detail](docs/screenshot_detail.png) | ![Tasks](docs/screenshot_tasks_dark.png) |
 
 ---
 
 ## ✨ Key Features
 
-- **One-Tap Voice Recording:** Smooth audio capture (`MediaRecorder` AAC `.m4a`) with real-time amplitude feedback and runtime permission handling.
-- **Multimodal Audio-to-JSON Extraction:** Sends raw audio directly to **Gemini 2.5 Flash** using **Structured Outputs (`responseSchema`)**, eliminating separate speech-to-text APIs and guaranteeing type-safe JSON parsing.
-- **Automated Action Items:** Automatically extracts tasks with inferred due dates (`Tomorrow`, `Friday`, etc.) and priority levels (`HIGH`, `MEDIUM`, `LOW`).
-- **Offline-First Local Persistence:** Stores voice notes, transcripts, and task completion states locally using **Room Database**.
-- **Modern Material 3 UI:** Built 100% in **Jetpack Compose** with full Dark Mode support and reactive state updates via **Kotlin Coroutines & StateFlow**.
+### 🎤 M4A Audio Recording with Real-Time Waveform
+- Captures audio with `MediaRecorder` (MPEG-4 container / AAC encoder → `.m4a`).
+- Polls `maxAmplitude` every 100 ms and exposes it as a `StateFlow`, driving a live waveform visualization in Compose.
+- Runtime microphone permission handling, cancel/discard support, and automatic cleanup of temporary audio files after analysis.
+
+### 🤖 Transcription, Summarization & Task Extraction from Audio
+- Sends raw audio (`audio/mp4`) plus a prompt to Gemini in one request.
+- Gemini returns a single JSON object containing:
+  - `title` — a short title describing the memo
+  - `transcript` — the full transcription
+  - `summary` — a summary of up to three lines
+  - `actionItems[]` — tasks with `task`, optional `dueDate` (ISO date or natural expression such as "Friday"), and `priority` (`HIGH` / `MEDIUM` / `LOW`)
+- Output language follows the spoken language (Japanese or English).
+- Defensive parsing: unknown keys are ignored, priorities are normalized, blank tasks are dropped, and serialization / network errors are surfaced as user-friendly messages via `Result`.
+
+### 🗂️ Room Persistence & Priority-Based Task Management
+- Memos and action items are stored in Room with a one-to-many relation (`ForeignKey` with `CASCADE` delete).
+- Memo + action items are inserted atomically in a single `@Transaction`.
+- Reactive `Flow` queries keep the home screen's task list and memo history up to date.
+- Tasks are displayed with priority badges and can be checked off; completion state is persisted.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## 🛠️ Tech Stack
 
-This project follows **MVVM (Model-View-ViewModel)** and **Clean Architecture** principles to ensure maintainability, testability, and separation of concerns:
+| Category | Technology |
+| --- | --- |
+| Language | Kotlin 2.1 |
+| UI | Jetpack Compose, Material 3 (with Dark Theme), Navigation Compose |
+| Architecture | MVVM + Repository Pattern, manual DI via `AppContainer` |
+| AI / LLM | Google AI SDK for Android (`com.google.ai.client.generativeai`), Gemini multimodal input, Structured Outputs (`responseMimeType = "application/json"` + `responseSchema`) |
+| Async | Kotlin Coroutines, `StateFlow` / `Flow` |
+| Local DB | Room (annotation processing with **KSP**) |
+| Serialization | Kotlinx Serialization (JSON) |
+| Audio | Android `MediaRecorder` (AAC / M4A) |
+| Testing | JUnit 4 |
 
-- **Language:** Kotlin 2.0+
-- **UI Framework:** Jetpack Compose (Material 3)
-- **AI / LLM:** Google AI SDK for Android (`gemini-2.5-flash` with Structured Outputs)
-- **Concurrency:** Kotlin Coroutines & `StateFlow`
-- **Local Database:** Room Persistence Library
-- **Serialization:** Kotlinx Serialization
-- **Architecture:** MVVM + Repository Pattern
+## 🏗️ Architecture
 
 ```text
-app/src/main/java/com/example/voicetaskai/
+┌──────────────────────────── UI (Jetpack Compose) ────────────────────────────┐
+│  HomeScreen / RecordingPanel            DetailScreen                          │
+│        │  collects StateFlow                  │                               │
+│  HomeViewModel                          DetailViewModel                       │
+└────────┼──────────────────────────────────────┼───────────────────────────────┘
+         ▼                                      ▼
+┌──────────────────────────────── Data layer ──────────────────────────────────┐
+│  AudioRecorder ──(.m4a)──▶ GeminiRepository ──▶ Gemini API (Structured Output)│
+│                                   │ GeminiAnalysisResult (JSON → Kotlin)      │
+│                                   ▼                                           │
+│                       MemoDao (Room) ◀── VoiceMemoEntity / ActionItemEntity   │
+└──────────────────────────────────────────────────────────────────────────────┘
+                     Entities ⇄ Domain models (VoiceMemo / ActionItem)
+```
+
+```text
+app/src/main/java/com/example/geminiaiapp/
 ├── data/
-│   ├── local/          # Room Database, DAO, and Entities
-│   ├── remote/         # Gemini API Repository & Response Schemas
-│   └── audio/          # MediaRecorder wrapper & amplitude Flow
+│   ├── audio/          # MediaRecorder wrapper & amplitude StateFlow
+│   ├── local/          # Room database, DAO, entities, mappers, AppContainer
+│   └── remote/         # GeminiRepository, response schema & DTOs
 ├── domain/
-│   └── model/          # Domain models (VoiceMemo, ActionItem)
+│   └── model/          # Domain models (VoiceMemo, ActionItem, Priority)
 └── ui/
-    ├── home/           # Home Screen, Task List, Record BottomSheet & ViewModel
-    ├── detail/         # Memo Detail, Summary & Full Transcript Screen
-    └── theme/          # Material 3 Color, Typography & Theme setup
+    ├── common/         # Shared composables & formatters
+    ├── home/           # Home screen, recording panel, task list & ViewModel
+    ├── detail/         # Memo detail (summary, transcript, tasks) & ViewModel
+    └── theme/          # Material 3 theme
+```
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Android Studio Ladybug (or newer)
-- JDK 17+
-- Android SDK 26+ (Target SDK 35)
-- A Google AI Studio API Key ([Get one here](https://aistudio.google.com/))
+- Android Studio Ladybug (2024.2) or newer
+- JDK 17 (required by Android Gradle Plugin 8.7)
+- An Android device or emulator running **API 24+** with a microphone
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/)
 
-### Setup Instructions
+### Setup
 
-1. **Clone the repository:**
+1. **Clone the repository**
    ```bash
-   git clone git@github.com:YOUR_USERNAME/YOUR_REPO_NAME.git
-   cd YOUR_REPO_NAME
+   git clone https://github.com/<your-username>/<your-repo>.git
+   cd <your-repo>
    ```
 
-2. **Add your Gemini API Key:**
-   Open (or create) the `local.properties` file in the root directory of the project and add your API key:
+2. **Add your Gemini API key to `local.properties`**
+
+   Open (or create) `local.properties` in the project root and add:
    ```properties
-   GEMINI_API_KEY=your_actual_gemini_api_key_here
+   GEMINI_API_KEY=your_gemini_api_key_here
    ```
-   *(Note: `local.properties` is excluded via `.gitignore` so your key is never committed to version control.)*
+   At build time, the key is read by `app/build.gradle.kts` and exposed as `BuildConfig.GEMINI_API_KEY`.
+   `local.properties` is listed in `.gitignore`, so the key is never committed.
 
-3. **Build and Run:**
-   Sync the Gradle project in Android Studio and run the `app` configuration on an emulator or physical Android device (API 26+).
+   > ⚠️ If the key is missing, the app still builds, but analysis will fail with a message asking you to set `GEMINI_API_KEY` and rebuild.
+
+3. **Build & run**
+   - Android Studio: *Sync Project with Gradle Files* → run the `app` configuration.
+   - Command line:
+     ```bash
+     ./gradlew installDebug
+     ```
+
+### Running Tests
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Unit tests cover Gemini response deserialization (`GeminiResponseParsingTest`) and Room entity ⇄ domain model mapping, including priority conversion (`EntityMapperTest`).
+
+> **Note:** Embedding an API key in an app binary is suitable for prototypes and demos only. For production, route Gemini requests through a backend or use Firebase AI Logic with App Check.
 
 ---
 
 ## ⚡ Development Workflow Note
 
-This application was engineered to showcase **high-velocity native Android development**. By combining senior Kotlin/Android architectural oversight with AI coding agents (**Gemini CLI** / **Claude Code**), the core architecture, multimodal Gemini integration, Room persistence layer, and Material 3 UI were designed, implemented, and tested within a rapid turnaround cycle—demonstrating how fast MVPs and AI features can be shipped without sacrificing code quality.
+This application was engineered to showcase **high-velocity native Android development**. By combining Kotlin/Android architectural oversight with AI coding agents (**Gemini CLI** / **Claude Code**), the core architecture, multimodal Gemini integration, Room persistence layer, and Material 3 UI were designed, implemented, and tested within a rapid turnaround cycle—demonstrating how fast MVPs and AI features can be shipped without sacrificing code quality.
 
 ---
 
