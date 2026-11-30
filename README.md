@@ -23,13 +23,13 @@ No separate speech-to-text service is involved: the recorded `.m4a` audio is sen
 
 ### Demo Video
 
+Record → AI analysis (transcription, summary & task extraction) → review the result.
+
 <p>
-  <a href="docs/movie.mp4">
-    <img src="docs/light.png" alt="Watch the demo video (record → analyze → review)" width="280" />
-  </a>
-  <br />
-  ▶️ <a href="docs/movie.mp4"><b>Watch the demo video</b></a> (record → AI analysis → review summary &amp; tasks)
+  <img src="docs/demo.gif" alt="Demo: record a voice memo, analyze it with Gemini, and review the summary and tasks" width="280" />
 </p>
+
+<sub>Full-quality video: <a href="docs/movie.mp4">docs/movie.mp4</a></sub>
 
 ---
 
