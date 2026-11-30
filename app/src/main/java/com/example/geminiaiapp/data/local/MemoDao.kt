@@ -13,6 +13,9 @@ interface MemoDao {
     @Query("SELECT * FROM voice_memos ORDER BY createdAt DESC")
     fun getAllMemos(): Flow<List<VoiceMemoEntity>>
 
+    @Query("SELECT * FROM voice_memos WHERE id = :memoId")
+    fun getMemoById(memoId: Long): Flow<VoiceMemoEntity?>
+
     @Query("SELECT * FROM action_items WHERE isCompleted = 0")
     fun getAllIncompleteActionItems(): Flow<List<ActionItemEntity>>
 
