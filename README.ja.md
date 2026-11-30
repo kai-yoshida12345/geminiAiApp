@@ -190,5 +190,5 @@ app/src/main/java/com/example/geminiaiapp/
 
 Android / Kotlin および AI 連携の案件を、短期・継続ともに承っています（MVP 開発、LLM / Gemini / OpenAI 連携、Jetpack Compose による UI 実装、Android の不具合修正や Gradle 関連の対応など）。
 
-- **Upwork:** [[クラウドワークス](https://crowdworks.jp/public/employees/1958010?ref=login_header)]
+- **[クラウドワークス](https://crowdworks.jp/public/employees/1958010?ref=login_header)** 
 - **Contra:** [Your Contra Profile URL]
