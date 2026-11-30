@@ -50,3 +50,43 @@ app/src/main/java/com/example/voicetaskai/
     ├── home/           # Home Screen, Task List, Record BottomSheet & ViewModel
     ├── detail/         # Memo Detail, Summary & Full Transcript Screen
     └── theme/          # Material 3 Color, Typography & Theme setup
+## 🚀 Getting Started
+
+### Prerequisites
+- Android Studio Ladybug (or newer)
+- JDK 17+
+- Android SDK 26+ (Target SDK 35)
+- A Google AI Studio API Key ([Get one here](https://aistudio.google.com/))
+
+### Setup Instructions
+
+1. **Clone the repository:**
+   ```bash
+   git clone git@github.com:YOUR_USERNAME/YOUR_REPO_NAME.git
+   cd YOUR_REPO_NAME
+   ```
+
+2. **Add your Gemini API Key:**
+   Open (or create) the `local.properties` file in the root directory of the project and add your API key:
+   ```properties
+   GEMINI_API_KEY=your_actual_gemini_api_key_here
+   ```
+   *(Note: `local.properties` is excluded via `.gitignore` so your key is never committed to version control.)*
+
+3. **Build and Run:**
+   Sync the Gradle project in Android Studio and run the `app` configuration on an emulator or physical Android device (API 26+).
+
+---
+
+## ⚡ Development Workflow Note
+
+This application was engineered to showcase **high-velocity native Android development**. By combining senior Kotlin/Android architectural oversight with AI coding agents (**Gemini CLI** / **Claude Code**), the core architecture, multimodal Gemini integration, Room persistence layer, and Material 3 UI were designed, implemented, and tested within a rapid turnaround cycle—demonstrating how fast MVPs and AI features can be shipped without sacrificing code quality.
+
+---
+
+## 📬 Contact & Freelance Availability
+
+Available for short-term and ongoing Android / Kotlin & AI integration projects (MVP development, LLM/Gemini/OpenAI integration, Jetpack Compose UI, and Android bug/Gradle fixes).
+
+- **Upwork:** [Your Upwork Profile URL]
+- **Contra:** [Your Contra Profile URL]
