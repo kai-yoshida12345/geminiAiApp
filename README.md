@@ -8,15 +8,28 @@ No separate speech-to-text service is involved: the recorded `.m4a` audio is sen
 
 ## 🎥 Demo
 
-> Screenshots and a demo recording will be placed in the `docs/` directory.
+### Screenshots
 
-<p align="center">
-  <img src="docs/demo.gif" alt="Demo: record → analyze → review tasks" width="300" />
+<table>
+  <tr>
+    <th align="center">Light Mode</th>
+    <th align="center">Dark Mode</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/light.png" alt="Home screen in light mode" width="280" /></td>
+    <td align="center"><img src="docs/dark.png" alt="Home screen in dark mode" width="280" /></td>
+  </tr>
+</table>
+
+### Demo Video
+
+Record → AI analysis (transcription, summary & task extraction) → review the result.
+
+<p>
+  <img src="docs/demo.gif" alt="Demo: record a voice memo, analyze it with Gemini, and review the summary and tasks" width="280" />
 </p>
 
-| Recording & Live Waveform | AI Summary & Extracted Tasks | Task Management (Dark Mode) |
-| :---: | :---: | :---: |
-| ![Recording](docs/screenshot_recording.png) | ![Detail](docs/screenshot_detail.png) | ![Tasks](docs/screenshot_tasks_dark.png) |
+<sub>Full-quality video: <a href="docs/movie.mp4">docs/movie.mp4</a></sub>
 
 ---
 
